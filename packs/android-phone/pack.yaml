@@ -1,0 +1,11 @@
+pack_id: android-phone
+version: "0.1.0"
+schema_version: "1.0"
+extends:
+  - android-core
+target_platforms:
+  - android_phone
+android_api_range:
+  min: 29
+  max: 36
+description: "Android smartphone & tablet diagnostics (Wi-Fi connectivity, mobile lifecycle)."

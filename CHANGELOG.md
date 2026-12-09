@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Data pipeline, Domain Packs & deterministic diagnostics (Step 2):**
+  - Added universal Android log parser (`autolog/data/log_parser.py`) supporting `threadtime`, `brief`, `time`, `dmesg`, buffer headers, monotonic clock-jump handling, burst folding, and time-window segmentation.
+  - Added session-consistent PII and secret redactor (`autolog/data/sanitizer.py`) with cross-platform pseudonymization (`<MAC_n>`, `<BSSID_n>`, `<SSID_n>`, `<BT_NAME_n>`, `<PHONE_n>`, `<DEVICE_ID_n>`, `<VIN_n>`, `<IP_n>`, `<EMAIL_n>`, `<GPS_n>`, `<SECRET>`) and automated leak scanner (`scan_for_pii`).
+  - Added layered YAML Domain Pack loader (`autolog/diagnostics/pack_loader.py`) and starter packs under `packs/android-core/`, `packs/android-phone/`, and `packs/android-automotive/` covering `APP_COLD_START`, `WIFI_NETWORK_CONNECT`, `BLUETOOTH_DEVICE_PAIRING`, and `BT_PROFILE_CONNECT`.
+  - Added canonical diagnostic schemas (`autolog/diagnostics/event_schema.py`), `EventNormalizer` (`event_normalizer.py`), `JourneyEngine` (`usecase_engine.py`) with concurrent entity correlation, confounder guards, and explicit timeout gating.
+  - Added six-gate runtime `EvidenceValidator` (`autolog/diagnostics/evidence_validator.py`) enforcing JSON/schema/taxonomy validity, exact `line_id` existence, evidence grounding, authoritative state consistency, and confidence/overclaim guards.
+  - Added unit test suites in `tests/test_data_pipeline.py` and `tests/test_diagnostics.py`.
 - **Repository scaffold (v0.1 foundation):**
   - Added `pyproject.toml` and `.gitignore` for Python packaging and artifact/data hygiene.
   - Created package structure under `autolog/` (`model`, `data`, `diagnostics`, `training`, `instruction`, `inference`), `tokenizer/`, `evaluation/`, `tests/`, `packs/` (`android-core`, `android-phone`, `android-automotive`, `oem-adapters`), and `data/` workspaces.

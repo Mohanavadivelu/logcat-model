@@ -1,0 +1,71 @@
+schema_version: "1.0"
+use_cases:
+  - use_case_id: APP_COLD_START
+    domain: APP_LIFECYCLE
+    correlation_key: package_name
+    start_events:
+      - APP_START_REQUESTED
+      - APP_PROCESS_STARTED
+    stages:
+      - name: PROCESS_INIT
+        events: [APP_START_REQUESTED, APP_PROCESS_STARTED]
+        max_duration_ms: 5000
+      - name: FIRST_FRAME_RENDER
+        events: [APP_LAUNCH_COMPLETED]
+        max_duration_ms: 8000
+    success_events:
+      - APP_LAUNCH_COMPLETED
+    failure_events:
+      - event: APP_CRASH_FATAL
+        failure_stage: PROCESS_INIT
+        error_code: FATAL_EXCEPTION
+      - event: APP_ANR_DETECTED
+        failure_stage: FIRST_FRAME_RENDER
+        error_code: APPLICATION_NOT_RESPONDING
+    cancellation_events: []
+    timeout_rules:
+      - stage: FIRST_FRAME_RENDER
+        after_ms: 10000
+        error_code: APP_LAUNCH_TIMEOUT
+    negative_guards: []
+
+  - use_case_id: BLUETOOTH_DEVICE_PAIRING
+    domain: BLUETOOTH
+    correlation_key: mac
+    start_events:
+      - BT_DISCOVERY_STARTED
+      - BT_PAIRING_STARTED
+    stages:
+      - name: DISCOVERY
+        events: [BT_DISCOVERY_STARTED, BT_DEVICE_DISCOVERED]
+        optional: true
+        max_duration_ms: 12000
+      - name: PAIRING
+        events: [BT_PAIRING_STARTED, BT_BONDING_IN_PROGRESS]
+        max_duration_ms: 15000
+      - name: BONDED
+        events: [BT_PAIRING_SUCCEEDED]
+        max_duration_ms: 5000
+    success_events:
+      - BT_PAIRING_SUCCEEDED
+    failure_events:
+      - event: BT_DISCOVERY_TIMEOUT
+        failure_stage: DISCOVERY
+        error_code: DISCOVERY_TIMEOUT
+      - event: BT_PAIRING_FAILED
+        failure_stage: PAIRING
+        error_code: PAIRING_TIMEOUT
+      - event: BT_PAIRING_REJECTED
+        failure_stage: PAIRING
+        error_code: PAIRING_REJECTED
+    cancellation_events:
+      - event: BT_PAIRING_CANCELLED
+        error_code: USER_CANCELLED
+    timeout_rules:
+      - stage: PAIRING
+        after_ms: 15000
+        error_code: PAIRING_TIMEOUT
+        require_stage_entered: true
+    negative_guards:
+      - event: BT_AUTO_RECONNECT_TRIGGERED
+        reason: "Automatic reconnect of already-bonded device is not a pairing journey"

@@ -1,0 +1,30 @@
+schema_version: "1.0"
+use_cases:
+  - use_case_id: BT_PROFILE_CONNECT
+    domain: BLUETOOTH
+    correlation_key: mac
+    start_events:
+      - BT_PROFILE_CONNECT_STARTED
+    stages:
+      - name: PROFILE_HANDSHAKE
+        events: [BT_PROFILE_CONNECT_STARTED]
+        max_duration_ms: 10000
+      - name: PROFILE_CONNECTED
+        events: [BT_HFP_CONNECTED, BT_A2DP_CONNECTED]
+        max_duration_ms: 10000
+    success_events:
+      - BT_HFP_CONNECTED
+      - BT_A2DP_CONNECTED
+    failure_events:
+      - event: BT_HFP_FAILED
+        failure_stage: PROFILE_HANDSHAKE
+        error_code: HFP_CONNECTION_FAILED
+      - event: BT_A2DP_FAILED
+        failure_stage: PROFILE_HANDSHAKE
+        error_code: A2DP_CONNECTION_FAILED
+    cancellation_events: []
+    timeout_rules:
+      - stage: PROFILE_HANDSHAKE
+        after_ms: 12000
+        error_code: BT_PROFILE_TIMEOUT
+    negative_guards: []

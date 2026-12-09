@@ -1,0 +1,85 @@
+schema_version: "1.0"
+events:
+  - rule_id: auto_dcsm_bt_discovery_started
+    event: BT_DISCOVERY_STARTED
+    domain: BLUETOOTH
+    category: anchor
+    match:
+      tags: ["DCSM"]
+      levels: ["I", "D"]
+      regex: '(?i)Bluetooth discovery started'
+    correlation_keys: ["mac"]
+
+  - rule_id: auto_dcsm_bt_pairing_started
+    event: BT_PAIRING_STARTED
+    domain: BLUETOOTH
+    category: anchor
+    match:
+      tags: ["DCSM"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:Pairing initiated|DCSM.*startPairing)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: auto_dcsm_auto_reconnect
+    event: BT_AUTO_RECONNECT_TRIGGERED
+    domain: BLUETOOTH
+    category: confounder
+    match:
+      tags: ["DCSM"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:Auto[- ]?reconnect|DCSM_AUTO_CONNECT)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: auto_bt_profile_connect_started
+    event: BT_PROFILE_CONNECT_STARTED
+    domain: BLUETOOTH
+    category: anchor
+    match:
+      tags: ["DCSM", "HeadsetClientService", "A2dpSinkService"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:Connecting (?:HFP|A2DP)|DCSM_PROFILE_CONNECT_START)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: auto_bt_hfp_connected
+    event: BT_HFP_CONNECTED
+    domain: BLUETOOTH
+    category: terminal_success
+    match:
+      tags: ["DCSM", "HeadsetClientService", "Bluetooth"]
+      levels: ["I"]
+      regex: '(?i)(?:HFP connected|HFP_STATE_CONNECTED|DCSM_HFP_CONNECTED)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: auto_bt_hfp_failed
+    event: BT_HFP_FAILED
+    domain: BLUETOOTH
+    category: terminal_failure
+    match:
+      tags: ["DCSM", "HeadsetClientService", "Bluetooth"]
+      levels: ["W", "E"]
+      regex: '(?i)(?:HFP connection failed|HFP_CONNECT_FAILED|HFP timeout)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+    attributes:
+      error_code: HFP_CONNECTION_FAILED
+
+  - rule_id: auto_bt_a2dp_connected
+    event: BT_A2DP_CONNECTED
+    domain: BLUETOOTH
+    category: terminal_success
+    match:
+      tags: ["DCSM", "A2dpSinkService", "Bluetooth"]
+      levels: ["I"]
+      regex: '(?i)(?:A2DP connected|A2DP_STATE_CONNECTED|DCSM_A2DP_CONNECTED)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: auto_bt_a2dp_failed
+    event: BT_A2DP_FAILED
+    domain: BLUETOOTH
+    category: terminal_failure
+    match:
+      tags: ["DCSM", "A2dpSinkService", "Bluetooth"]
+      levels: ["W", "E"]
+      regex: '(?i)(?:A2DP connection failed|A2DP_CONNECT_FAILED|A2DP timeout)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+    attributes:
+      error_code: A2DP_CONNECTION_FAILED

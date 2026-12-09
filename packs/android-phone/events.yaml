@@ -1,0 +1,97 @@
+schema_version: "1.0"
+events:
+  - rule_id: phone_wifi_connect_requested
+    event: WIFI_CONNECT_REQUESTED
+    domain: WIFI
+    category: anchor
+    match:
+      tags: ["WifiService", "WifiClientModeImpl"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:connect networkId=|Connecting to\s+(?P<bssid><BSSID_\d+>))(?:.*?bssid=(?P<bssid2><BSSID_\d+>))?'
+    correlation_keys: ["bssid"]
+
+  - rule_id: phone_wifi_associating
+    event: WIFI_ASSOCIATING
+    domain: WIFI
+    category: transition
+    match:
+      tags: ["WifiClientModeImpl", "wpa_supplicant"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:Associating|Trying to associate)(?:.*?(?P<bssid><BSSID_\d+>))?'
+    correlation_keys: ["bssid"]
+
+  - rule_id: phone_wifi_associated
+    event: WIFI_ASSOCIATED
+    domain: WIFI
+    category: transition
+    match:
+      tags: ["WifiClientModeImpl", "wpa_supplicant"]
+      levels: ["I"]
+      regex: '(?i)Associated with\s+(?P<bssid><BSSID_\d+>)'
+    correlation_keys: ["bssid"]
+
+  - rule_id: phone_wifi_auth_completed
+    event: WIFI_AUTH_COMPLETED
+    domain: WIFI
+    category: transition
+    match:
+      tags: ["WifiClientModeImpl", "wpa_supplicant"]
+      levels: ["I"]
+      regex: '(?i)(?:WPA: Key negotiation completed|4-way handshake completed)(?:.*?(?P<bssid><BSSID_\d+>))?'
+    correlation_keys: ["bssid"]
+
+  - rule_id: phone_wifi_validated
+    event: WIFI_NETWORK_VALIDATED
+    domain: WIFI
+    category: terminal_success
+    match:
+      tags: ["ConnectivityService", "WifiClientModeImpl", "NetworkMonitor"]
+      levels: ["I"]
+      regex: '(?i)(?:NETWORK_VALIDATED|Wi-Fi connected|DHCP completed)(?:.*?(?P<bssid><BSSID_\d+>))?'
+    correlation_keys: ["bssid"]
+
+  - rule_id: phone_wifi_assoc_rejected
+    event: WIFI_ASSOCIATION_FAILED
+    domain: WIFI
+    category: terminal_failure
+    match:
+      tags: ["WifiClientModeImpl", "SupplicantStaIfaceHal"]
+      levels: ["W", "E"]
+      regex: '(?i)AssocRejectEvent(?:.*?bssid=(?P<bssid><BSSID_\d+>))?(?:.*?status=(?P<status_code>\d+))?'
+    correlation_keys: ["bssid"]
+    attributes:
+      error_code: WIFI_ASSOC_REJECTED
+
+  - rule_id: phone_wifi_auth_failed
+    event: WIFI_AUTH_FAILED
+    domain: WIFI
+    category: terminal_failure
+    match:
+      tags: ["WifiClientModeImpl", "SupplicantStaIfaceHal", "wpa_supplicant"]
+      levels: ["W", "E"]
+      regex: '(?i)(?:WRONG_KEY|AuthenticationFailureEvent|4-way handshake failed)(?:.*?(?P<bssid><BSSID_\d+>))?'
+    correlation_keys: ["bssid"]
+    attributes:
+      error_code: WIFI_WRONG_PASSWORD_OR_AUTH
+
+  - rule_id: phone_wifi_dhcp_failed
+    event: WIFI_DHCP_FAILED
+    domain: WIFI
+    category: terminal_failure
+    match:
+      tags: ["DhcpClient", "IpClient", "WifiClientModeImpl"]
+      levels: ["W", "E"]
+      regex: '(?i)(?:DHCP failed|DHCP timeout|Provisioning failure)(?:.*?(?P<bssid><BSSID_\d+>))?'
+    correlation_keys: ["bssid"]
+    attributes:
+      error_code: WIFI_DHCP_TIMEOUT
+
+  - rule_id: phone_wifi_background_scan
+    event: WIFI_BACKGROUND_SCAN_ONLY
+    domain: WIFI
+    category: confounder
+    match:
+      tags: ["WifiScanningService", "WifiNative"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:background scan|PNO scan|periodic scan)'
+    correlation_keys: ["bssid"]

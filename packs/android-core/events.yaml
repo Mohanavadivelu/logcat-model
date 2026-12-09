@@ -1,0 +1,165 @@
+schema_version: "1.0"
+events:
+  # --- App Lifecycle ---
+  - rule_id: core_app_start_requested
+    event: APP_START_REQUESTED
+    domain: APP_LIFECYCLE
+    category: anchor
+    match:
+      tags: ["ActivityTaskManager", "ActivityManager"]
+      levels: ["I", "D"]
+      regex: 'START u\d+ \{.*cmp=(?P<package_name>[a-zA-Z0-9_.]+)/[^\s}]+'
+    correlation_keys: ["package_name"]
+
+  - rule_id: core_app_process_started
+    event: APP_PROCESS_STARTED
+    domain: APP_LIFECYCLE
+    category: transition
+    match:
+      tags: ["ActivityManager"]
+      levels: ["I"]
+      regex: 'Start proc \d+:(?P<package_name>[a-zA-Z0-9_.]+)/'
+    correlation_keys: ["package_name"]
+
+  - rule_id: core_app_displayed
+    event: APP_LAUNCH_COMPLETED
+    domain: APP_LIFECYCLE
+    category: terminal_success
+    match:
+      tags: ["ActivityTaskManager", "ActivityManager"]
+      levels: ["I"]
+      regex: 'Displayed (?P<package_name>[a-zA-Z0-9_.]+)/[^\s:]+(?:: \+(?P<launch_ms>\d+)ms)?'
+    correlation_keys: ["package_name"]
+
+  - rule_id: core_app_fatal_exception
+    event: APP_CRASH_FATAL
+    domain: APP_LIFECYCLE
+    category: terminal_failure
+    match:
+      tags: ["AndroidRuntime"]
+      levels: ["E", "F"]
+      regex: '(?:Process:\s*(?P<package_name>[a-zA-Z0-9_.]+)|FATAL EXCEPTION:\s*(?P<thread>\S+))'
+    correlation_keys: ["package_name"]
+    attributes:
+      error_code: FATAL_EXCEPTION
+
+  - rule_id: core_app_anr
+    event: APP_ANR_DETECTED
+    domain: APP_LIFECYCLE
+    category: terminal_failure
+    match:
+      tags: ["ActivityManager"]
+      levels: ["E", "W"]
+      regex: 'ANR in (?P<package_name>[a-zA-Z0-9_.]+)'
+    correlation_keys: ["package_name"]
+    attributes:
+      error_code: APPLICATION_NOT_RESPONDING
+
+  # --- Core AOSP Bluetooth ---
+  - rule_id: core_bt_discovery_started
+    event: BT_DISCOVERY_STARTED
+    domain: BLUETOOTH
+    category: anchor
+    match:
+      tags: ["BluetoothAdapter", "Bluetooth", "BluetoothManagerService"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:startDiscovery|Bluetooth discovery started)'
+    correlation_keys: ["mac"]
+
+  - rule_id: core_bt_device_discovered
+    event: BT_DEVICE_DISCOVERED
+    domain: BLUETOOTH
+    category: transition
+    match:
+      tags: ["Bluetooth", "BluetoothDevice", "AdapterProperties"]
+      levels: ["I", "D"]
+      regex: '(?i)Device (?:discovered|found)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: core_bt_discovery_timeout
+    event: BT_DISCOVERY_TIMEOUT
+    domain: BLUETOOTH
+    category: terminal_failure
+    match:
+      tags: ["Bluetooth", "BluetoothAdapter"]
+      levels: ["W", "E"]
+      regex: '(?i)Discovery timeout'
+    correlation_keys: ["mac"]
+    attributes:
+      error_code: DISCOVERY_TIMEOUT
+
+  - rule_id: core_bt_pairing_started
+    event: BT_PAIRING_STARTED
+    domain: BLUETOOTH
+    category: anchor
+    match:
+      tags: ["Bluetooth", "BluetoothDevice", "BluetoothBondStateMachine"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:Pairing initiated|createBond)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: core_bt_bonding_in_progress
+    event: BT_BONDING_IN_PROGRESS
+    domain: BLUETOOTH
+    category: transition
+    match:
+      tags: ["Bluetooth", "BluetoothBondStateMachine"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:BOND_BONDING|Bond state changed to BONDING)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: core_bt_pairing_succeeded
+    event: BT_PAIRING_SUCCEEDED
+    domain: BLUETOOTH
+    category: terminal_success
+    match:
+      tags: ["Bluetooth", "BluetoothBondStateMachine"]
+      levels: ["I"]
+      regex: '(?i)(?:BOND_BONDED|Bond state changed to BONDED|Pairing succeeded)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+
+  - rule_id: core_bt_pairing_timeout
+    event: BT_PAIRING_FAILED
+    domain: BLUETOOTH
+    category: terminal_failure
+    match:
+      tags: ["Bluetooth", "BluetoothBondStateMachine"]
+      levels: ["W", "E"]
+      regex: '(?i)Pairing timeout(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+    attributes:
+      error_code: PAIRING_TIMEOUT
+
+  - rule_id: core_bt_pairing_rejected
+    event: BT_PAIRING_REJECTED
+    domain: BLUETOOTH
+    category: terminal_failure
+    match:
+      tags: ["Bluetooth", "BluetoothBondStateMachine"]
+      levels: ["W", "E"]
+      regex: '(?i)(?:Pairing rejected|AUTH_REJECTED|BOND_NONE.*reason=AUTH_FAILED)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+    attributes:
+      error_code: PAIRING_REJECTED
+
+  - rule_id: core_bt_pairing_cancelled
+    event: BT_PAIRING_CANCELLED
+    domain: BLUETOOTH
+    category: cancellation
+    match:
+      tags: ["Bluetooth", "BluetoothBondStateMachine"]
+      levels: ["I", "W"]
+      regex: '(?i)(?:Pairing cancelled|cancelBondProcess)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]
+    attributes:
+      error_code: USER_CANCELLED
+
+  - rule_id: core_bt_auto_reconnect
+    event: BT_AUTO_RECONNECT_TRIGGERED
+    domain: BLUETOOTH
+    category: confounder
+    match:
+      tags: ["Bluetooth", "AdapterService", "HeadsetService", "A2dpService"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:auto[- ]?reconnect|AutoConnect)(?:.*?(?P<mac><MAC_\d+>))?'
+    correlation_keys: ["mac"]

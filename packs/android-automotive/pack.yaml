@@ -1,0 +1,11 @@
+pack_id: android-automotive
+version: "0.1.0"
+schema_version: "1.0"
+extends:
+  - android-core
+target_platforms:
+  - android_automotive
+android_api_range:
+  min: 30
+  max: 36
+description: "Android Automotive OS / Infotainment HU diagnostics (DCSM, Bluetooth HFP/A2DP)."

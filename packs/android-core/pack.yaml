@@ -1,0 +1,12 @@
+pack_id: android-core
+version: "0.1.0"
+schema_version: "1.0"
+extends: []
+target_platforms:
+  - android_core
+  - android_phone
+  - android_automotive
+android_api_range:
+  min: 28
+  max: 36
+description: "Base Android framework diagnostics (app lifecycle, crashes, ANRs, core Bluetooth)."

@@ -1,0 +1,37 @@
+schema_version: "1.0"
+use_cases:
+  - use_case_id: WIFI_NETWORK_CONNECT
+    domain: WIFI
+    correlation_key: bssid
+    start_events:
+      - WIFI_CONNECT_REQUESTED
+    stages:
+      - name: ASSOCIATION
+        events: [WIFI_ASSOCIATING, WIFI_ASSOCIATED]
+        max_duration_ms: 8000
+      - name: AUTHENTICATION
+        events: [WIFI_AUTH_COMPLETED]
+        max_duration_ms: 8000
+      - name: IP_CONFIGURATION
+        events: [WIFI_NETWORK_VALIDATED]
+        max_duration_ms: 10000
+    success_events:
+      - WIFI_NETWORK_VALIDATED
+    failure_events:
+      - event: WIFI_ASSOCIATION_FAILED
+        failure_stage: ASSOCIATION
+        error_code: WIFI_ASSOC_REJECTED
+      - event: WIFI_AUTH_FAILED
+        failure_stage: AUTHENTICATION
+        error_code: WIFI_WRONG_PASSWORD_OR_AUTH
+      - event: WIFI_DHCP_FAILED
+        failure_stage: IP_CONFIGURATION
+        error_code: WIFI_DHCP_TIMEOUT
+    cancellation_events: []
+    timeout_rules:
+      - stage: ASSOCIATION
+        after_ms: 10000
+        error_code: WIFI_CONNECT_TIMEOUT
+    negative_guards:
+      - event: WIFI_BACKGROUND_SCAN_ONLY
+        reason: "Periodic background Wi-Fi scan without user or framework connect attempt"
