@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **32K Byte-Level BPE tokenizer, JSONL dataset builder & sequence packer (Step 3):**
+  - Added Byte-Level BPE tokenizer wrapper (`tokenizer/tokenizer_utils.py`), training CLI/API (`tokenizer/train_tokenizer.py`), and token-efficiency inspector (`tokenizer/inspect_tokenizer.py`) preserving all 15 reserved special tokens.
+  - Added exact deduplication and leak-free session/group-aware splitting (`autolog/data/deduplication.py`).
+  - Added canonical v1.0 JSONL `DiagnosticSample` schema, cross-platform prompt serializer (`raw`/`normalized`/`mixed`), SFT prompt-loss masking (`-100` prior to `<|diagnosis|>`), and starter phone + automotive fixture generator (`autolog/data/dataset_builder.py`).
+  - Added fixed-length causal LM sequence packer, NumPy shard I/O, and `PackedCausalDataset` (`autolog/data/sequence_packer.py`).
+  - Added unit tests in `tests/test_tokenizer.py`.
 - **Data pipeline, Domain Packs & deterministic diagnostics (Step 2):**
   - Added universal Android log parser (`autolog/data/log_parser.py`) supporting `threadtime`, `brief`, `time`, `dmesg`, buffer headers, monotonic clock-jump handling, burst folding, and time-window segmentation.
   - Added session-consistent PII and secret redactor (`autolog/data/sanitizer.py`) with cross-platform pseudonymization (`<MAC_n>`, `<BSSID_n>`, `<SSID_n>`, `<BT_NAME_n>`, `<PHONE_n>`, `<DEVICE_ID_n>`, `<VIN_n>`, `<IP_n>`, `<EMAIL_n>`, `<GPS_n>`, `<SECRET>`) and automated leak scanner (`scan_for_pii`).
