@@ -36,6 +36,18 @@ Original research blueprint: [AutoLog-R1_Research_and_System_Design.md](./AutoLo
 ## Quick Start
 
 ```powershell
-# Run tests
+# Run full unit test suite
 python -m unittest discover -s tests -v
+
+# Diagnose a saved Android log file (phone or infotainment)
+python -m autolog.inference.cli --profile android-phone --file path/to/logcat.txt
+
+# Capture & diagnose a live Android device / emulator activity launch via ADB
+python -m autolog.inference.cli --profile android-phone --adb --launch-activity com.android.settings/.Settings
+
+# Run stratified diagnostic benchmark (deterministic baseline)
+python -m evaluation.benchmark
+
+# Run local 50M GPU pretraining + checkpoint-reload smoke test
+python -m autolog.training.pretrain --smoke-test --max-steps 6
 ```

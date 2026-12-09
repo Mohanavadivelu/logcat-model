@@ -32,6 +32,9 @@ all = [
     "autolog-r1[data,train,dev]",
 ]
 
+[project.scripts]
+autolog-diagnose = "autolog.inference.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["autolog*", "tokenizer*", "evaluation*"]

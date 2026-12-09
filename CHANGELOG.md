@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **SFT trainer, verifiable rewards, stratified evaluation & live ADB CLI (v0.2):**
+  - Added SFT dataset & dynamic-padding collator (`autolog/instruction/sft_dataset.py`) and BF16/grad-accumulation SFT trainer (`autolog/instruction/sft_train.py`) with prompt-loss masking (`-100`).
+  - Added programmatic verifiable reward scorer (`autolog/instruction/reward_functions.py`) implementing the composite diagnostic reward and hallucination penalty (ready for GRPO-style reasoning optimization).
+  - Added stratified cross-platform evaluation benchmark (`evaluation/benchmark.py`) reporting per-slice accuracy, failure recall, false-positive rate, evidence P/R, abstention accuracy, and hallucinated `line_id` rate.
+  - Added developer/CI CLI (`autolog/inference/cli.py`, script `autolog-diagnose`) supporting offline log files and live `adb` capture (with auto-SDK discovery and activity cold-start capture).
+  - Added unit tests in `tests/test_instruction_and_eval.py`.
 - **50M PyTorch `AutoLogR1` model, training loop, checkpointing & hybrid inference (Step 4):**
   - Implemented custom scratch-trained decoder-only Transformer under `autolog/model/` (`config.py`, `embeddings.py` with `RMSNorm` + `RotaryEmbedding`, `attention.py` with causal SDPA + padding mask safety, `transformer_block.py` with `SwiGLU`, `initialization.py`, and `model.py` with tied embeddings and gradient checkpointing).
   - Implemented training stack under `autolog/training/` (`optimizer.py` AdamW with decay-group separation, `scheduler.py` cosine warmup, `checkpoint.py` resumable save/load with RNG states, `trainer.py` BF16/gradient-accumulation trainer, and `pretrain.py` v0.1 smoke-test CLI).

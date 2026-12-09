@@ -135,20 +135,36 @@ def tokenize_sft_sample(
     *,
     max_seq_len: Optional[int] = None,
 ) -> Tuple[List[int], List[int]]:
-    """Tokenize an SFT sample into aligned (input_ids, labels) with prompt tokens masked (-100)."""
+    """Tokenize an SFT sample into aligned (input_ids, labels) with prompt tokens masked (-100).
+
+    When ``max_seq_len`` is exceeded, the prompt is trimmed before trimming the target so
+    ``<|diagnosis|>`` and the JSON diagnostic completion are always preserved.
+    """
     text = serialize_diagnostic_prompt(sample, include_target=True)
     tokens = tokenizer.encode(text)
-    if max_seq_len is not None and len(tokens) > max_seq_len + 1:
-        tokens = tokens[: max_seq_len + 1]
-
-    if len(tokens) < 2:
-        raise ValueError("Tokenized SFT sample must have at least 2 tokens")
 
     diag_id = tokenizer.diagnosis_id
     try:
         diag_idx = tokens.index(diag_id)
     except ValueError as exc:
         raise ValueError("Serialized SFT sample is missing <|diagnosis|> boundary token") from exc
+
+    if max_seq_len is not None and len(tokens) > max_seq_len + 1:
+        max_total = max_seq_len + 1
+        prompt_tokens = tokens[:diag_idx]
+        target_tokens = tokens[diag_idx:]
+        if len(target_tokens) >= max_total:
+            target_tokens = target_tokens[: max_total - 1]
+        prompt_budget = max(1, max_total - len(target_tokens))
+        if len(prompt_tokens) > prompt_budget:
+            head_len = min(16, prompt_budget // 4)
+            tail_len = prompt_budget - head_len
+            prompt_tokens = prompt_tokens[:head_len] + prompt_tokens[-tail_len:]
+        tokens = prompt_tokens + target_tokens
+        diag_idx = len(prompt_tokens)
+
+    if len(tokens) < 2:
+        raise ValueError("Tokenized SFT sample must have at least 2 tokens")
 
     input_ids = tokens[:-1]
     labels = list(tokens[1:])
