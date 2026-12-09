@@ -1,1 +1,41 @@
-# logcat-model
+# AutoLog-R1 (`logcat-model`)
+
+Platform-agnostic Android log diagnostic engine and small scratch-trained language model for identifying **use cases**, **failures**, and **evidence-backed root-cause hypotheses** across any Android system (smartphones, tablets, Android Automotive OS / infotainment head units, and CI test benches).
+
+## Documentation
+
+Start with the design suite in [`docs/`](./docs/README.md):
+
+1. [System Architecture](./docs/system-architecture.md)
+2. [Data Pipeline & Tokenization](./docs/data-and-tokenization.md)
+3. [Pluggable Domain Packs](./docs/domain-packs.md)
+4. [Model Architecture & Training Strategy](./docs/model-and-training.md)
+5. [Evaluation & Validation Strategy](./docs/evaluation-and-validation.md)
+
+Original research blueprint: [AutoLog-R1_Research_and_System_Design.md](./AutoLog-R1_Research_and_System_Design.md)
+
+## Repository Layout
+
+```text
+├── autolog/
+│   ├── data/          # Logcat/dmesg parsing, PII redaction, windowing, packing
+│   ├── diagnostics/   # Domain Pack loader, journey state engine, evidence validator
+│   ├── model/         # Custom PyTorch decoder-only Transformer (RoPE, SwiGLU, RMSNorm)
+│   ├── training/      # Pretraining loop, optimizer, scheduler, checkpointing
+│   ├── instruction/   # SFT & verifiable-reward training
+│   └── inference/     # Hybrid diagnostic pipeline & CLI/API
+├── configs/           # Model tiers (50M, 200M, 1.5B), training, data, and eval configs
+├── packs/             # Pluggable YAML Domain Packs (android-core, android-phone, android-automotive)
+├── tokenizer/         # 32K Byte-Level BPE training & inspection scripts
+├── evaluation/        # Stratified cross-platform & OOD benchmark runners
+├── data/              # Local dataset workspaces (ignored by git except .gitkeep)
+├── docs/              # Architecture & design specifications
+└── tests/             # Unit & integration tests
+```
+
+## Quick Start
+
+```powershell
+# Run tests
+python -m unittest discover -s tests -v
+```

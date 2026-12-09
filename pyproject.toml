@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autolog-r1"
+version = "0.1.0"
+description = "Platform-agnostic Android log diagnostic engine and small language model for use-case and failure identification."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+    "pydantic>=2.0",
+    "jsonschema>=4.20",
+]
+
+[project.optional-dependencies]
+data = [
+    "tokenizers>=0.19",
+    "numpy>=1.26",
+]
+train = [
+    "torch>=2.2",
+    "tokenizers>=0.19",
+    "numpy>=1.26",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+all = [
+    "autolog-r1[data,train,dev]",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["autolog*", "tokenizer*", "evaluation*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

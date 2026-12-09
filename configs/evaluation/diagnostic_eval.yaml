@@ -1,0 +1,12 @@
+evaluation:
+  schema_version: "1.0"
+  slices:
+    - android_core
+    - android_phone
+    - android_automotive
+    - negative_confounders
+    - ood_raw_only
+  release_gates:
+    max_hallucinated_line_id_rate: 0.0
+    min_json_validity: 0.98
+    max_false_positive_rate: 0.05

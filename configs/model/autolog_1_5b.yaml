@@ -1,0 +1,16 @@
+model:
+  name: autolog-r1-1.5b
+  vocab_size: 32000
+  max_seq_len: 4096
+  n_layers: 28
+  n_heads: 16
+  hidden_size: 2048
+  intermediate_size: 5504
+  attention: mha
+  position_embedding: rope
+  rope_theta: 10000.0
+  normalization: rmsnorm
+  rms_norm_eps: 1.0e-6
+  mlp: swiglu
+  tie_embeddings: false
+  dropout: 0.0

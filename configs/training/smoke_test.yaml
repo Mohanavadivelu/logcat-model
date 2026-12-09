@@ -1,0 +1,24 @@
+training:
+  run_name: autolog-50m-smoke-test
+  model_config: configs/model/autolog_50m.yaml
+  seed: 42
+  dtype: bf16
+  device: auto
+  seq_len: 512
+  micro_batch_size: 2
+  gradient_accumulation_steps: 8
+  gradient_checkpointing: true
+  max_steps: 200
+  eval_interval: 50
+  checkpoint_interval: 100
+  output_dir: checkpoints/smoke_test
+
+optimizer:
+  name: adamw
+  learning_rate: 3.0e-4
+  min_learning_rate: 3.0e-5
+  betas: [0.9, 0.95]
+  eps: 1.0e-8
+  weight_decay: 0.1
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0

@@ -1,0 +1,20 @@
+corpus:
+  schema_version: "1.0"
+  tokenizer_vocab_size: 32000
+  window_seconds: 20
+  platform_profiles:
+    - android_core
+    - android_phone
+    - android_automotive
+  mixture_targets:
+    android_aosp_linux_docs: 0.25
+    sanitized_android_logs: 0.20
+    technical_troubleshooting: 0.15
+    source_code_java_kotlin_cpp: 0.15
+    domain_subsystem_docs: 0.15
+    diagnostic_reports_and_issues: 0.10
+  splits:
+    group_by: ["session_id", "device_group", "software_version"]
+    train: 0.80
+    val: 0.10
+    test: 0.10
