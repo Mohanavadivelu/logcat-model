@@ -7,7 +7,7 @@ events:
     match:
       tags: ["WifiService", "WifiClientModeImpl"]
       levels: ["I", "D"]
-      regex: '(?i)(?:connect networkId=|Connecting to\s+(?P<bssid><BSSID_\d+>))(?:.*?bssid=(?P<bssid2><BSSID_\d+>))?'
+      regex: '(?i)(?:connect networkId=|Connecting to\s+(?P<bssid><BSSID_\d+>)|setWifiEnabled.*enable=true)(?:.*?bssid=(?P<bssid2><BSSID_\d+>))?'
     correlation_keys: ["bssid"]
 
   - rule_id: phone_wifi_associating
@@ -45,9 +45,9 @@ events:
     domain: WIFI
     category: terminal_success
     match:
-      tags: ["ConnectivityService", "WifiClientModeImpl", "NetworkMonitor"]
-      levels: ["I"]
-      regex: '(?i)(?:NETWORK_VALIDATED|Wi-Fi connected|DHCP completed)(?:.*?(?P<bssid><BSSID_\d+>))?'
+      tags: ["ConnectivityService", "WifiClientModeImpl", "NetworkMonitor", "AdbWifiNetworkMonitor"]
+      levels: ["I", "D"]
+      regex: '(?i)(?:NETWORK_VALIDATED|Wi-Fi connected|DHCP completed|Sending CONNECTED broadcast for type 1.*WIFI|Wi-Fi network available)(?:.*?(?P<bssid><BSSID_\d+>))?'
     correlation_keys: ["bssid"]
 
   - rule_id: phone_wifi_assoc_rejected

@@ -45,6 +45,9 @@ python -m autolog.inference.cli --profile android-phone --file path/to/logcat.tx
 # Capture & diagnose a live Android device / emulator activity launch via ADB
 python -m autolog.inference.cli --profile android-phone --adb --launch-activity com.android.settings/.Settings
 
+# Automatically collect a real, PII-sanitized JSONL dataset from any connected Android device/emulator
+python -m autolog.data.adb_collector --profile android-phone --output-dir data/processed/pixel8_dataset --repeats 1
+
 # Run stratified diagnostic benchmark (deterministic baseline)
 python -m evaluation.benchmark
 

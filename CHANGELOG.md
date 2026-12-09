@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Automated ADB dataset collector & Android API 37 Domain Pack tuning:**
+  - Added automated cross-device ADB dataset collector (`autolog/data/adb_collector.py`, script `autolog-collect-adb`) with dynamic launcher-activity discovery (`discover_launchable_activities`), 5-archetype live scenario execution (`SUCCESS`, `FAILED`, `IN_PROGRESS`, `UNKNOWN`, confounders), evidence-preserving context pruning (`select_diagnostic_window_lines`), PII zero-leak verification, deduplication, and leak-free `session_id` `train`/`val`/`test` JSONL splits.
+  - Tuned `packs/android-core/` and `packs/android-phone/` for real Android API 37 log patterns: invalid-activity start rejection (`APP_START_REJECTED` / `result code=-92`), standalone foreground runtime crashes (`APP_RUNTIME_SESSION` with cold-start guard), and live `WifiService` + `ConnectivityService` Wi-Fi reconnection signatures.
+  - Added unit tests in `tests/test_adb_collector.py`.
 - **SFT trainer, verifiable rewards, stratified evaluation & live ADB CLI (v0.2):**
   - Added SFT dataset & dynamic-padding collator (`autolog/instruction/sft_dataset.py`) and BF16/grad-accumulation SFT trainer (`autolog/instruction/sft_train.py`) with prompt-loss masking (`-100`).
   - Added programmatic verifiable reward scorer (`autolog/instruction/reward_functions.py`) implementing the composite diagnostic reward and hallucination penalty (ready for GRPO-style reasoning optimization).

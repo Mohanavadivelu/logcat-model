@@ -1,6 +1,18 @@
 schema_version: "1.0"
 events:
   # --- App Lifecycle ---
+  - rule_id: core_app_start_rejected
+    event: APP_START_REJECTED
+    domain: APP_LIFECYCLE
+    category: terminal_failure
+    match:
+      tags: ["ActivityTaskManager", "ActivityManager"]
+      levels: ["I", "W", "E"]
+      regex: 'START u\d+ \{.*cmp=(?P<package_name>[a-zA-Z0-9_.]+)/[^\s}]+.*result code=(?P<result_code>-\d+)'
+    correlation_keys: ["package_name"]
+    attributes:
+      error_code: ACTIVITY_START_REJECTED
+
   - rule_id: core_app_start_requested
     event: APP_START_REQUESTED
     domain: APP_LIFECYCLE
@@ -36,9 +48,9 @@ events:
     domain: APP_LIFECYCLE
     category: terminal_failure
     match:
-      tags: ["AndroidRuntime"]
-      levels: ["E", "F"]
-      regex: '(?:Process:\s*(?P<package_name>[a-zA-Z0-9_.]+)|FATAL EXCEPTION:\s*(?P<thread>\S+))'
+      tags: ["AndroidRuntime", "ActivityTaskManager"]
+      levels: ["W", "E", "F"]
+      regex: '(?:Process:\s*(?P<package_name>[a-zA-Z0-9_.]+)|Force finishing activity\s+(?P<package_name2>[a-zA-Z0-9_.]+)/|FATAL EXCEPTION:\s*(?P<thread>\S+))'
     correlation_keys: ["package_name"]
     attributes:
       error_code: FATAL_EXCEPTION

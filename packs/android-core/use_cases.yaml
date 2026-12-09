@@ -5,6 +5,7 @@ use_cases:
     correlation_key: package_name
     start_events:
       - APP_START_REQUESTED
+      - APP_START_REJECTED
     stages:
       - name: PROCESS_INIT
         events: [APP_START_REQUESTED, APP_PROCESS_STARTED]
@@ -15,6 +16,9 @@ use_cases:
     success_events:
       - APP_LAUNCH_COMPLETED
     failure_events:
+      - event: APP_START_REJECTED
+        failure_stage: PROCESS_INIT
+        error_code: ACTIVITY_START_REJECTED
       - event: APP_CRASH_FATAL
         failure_stage: PROCESS_INIT
         error_code: FATAL_EXCEPTION
@@ -27,6 +31,29 @@ use_cases:
         after_ms: 10000
         error_code: APP_LAUNCH_TIMEOUT
     negative_guards: []
+
+  - use_case_id: APP_RUNTIME_SESSION
+    domain: APP_LIFECYCLE
+    correlation_key: package_name
+    start_events:
+      - APP_CRASH_FATAL
+      - APP_ANR_DETECTED
+    stages:
+      - name: RUNTIME
+        events: [APP_CRASH_FATAL, APP_ANR_DETECTED]
+    success_events: []
+    failure_events:
+      - event: APP_CRASH_FATAL
+        failure_stage: RUNTIME
+        error_code: FATAL_EXCEPTION
+      - event: APP_ANR_DETECTED
+        failure_stage: RUNTIME
+        error_code: APPLICATION_NOT_RESPONDING
+    cancellation_events: []
+    timeout_rules: []
+    negative_guards:
+      - event: APP_START_REQUESTED
+        reason: "Crash during cold start is tracked under APP_COLD_START"
 
   - use_case_id: BLUETOOTH_DEVICE_PAIRING
     domain: BLUETOOTH
