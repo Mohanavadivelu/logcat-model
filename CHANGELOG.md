@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **50M PyTorch `AutoLogR1` model, training loop, checkpointing & hybrid inference (Step 4):**
+  - Implemented custom scratch-trained decoder-only Transformer under `autolog/model/` (`config.py`, `embeddings.py` with `RMSNorm` + `RotaryEmbedding`, `attention.py` with causal SDPA + padding mask safety, `transformer_block.py` with `SwiGLU`, `initialization.py`, and `model.py` with tied embeddings and gradient checkpointing).
+  - Implemented training stack under `autolog/training/` (`optimizer.py` AdamW with decay-group separation, `scheduler.py` cosine warmup, `checkpoint.py` resumable save/load with RNG states, `trainer.py` BF16/gradient-accumulation trainer, and `pretrain.py` v0.1 smoke-test CLI).
+  - Implemented autoregressive generation (`autolog/inference/generate.py`) and end-to-end `HybridDiagnosticPipeline` (`autolog/inference/diagnostic_pipeline.py`) linking parsing, PII redaction, Domain Packs, Journey Engine, model generation, and the six-gate Evidence Validator.
+  - Added model, causal-masking, checkpoint-recovery, and end-to-end hybrid pipeline tests in `tests/test_model.py`.
+  - Validated the diagnostic pipeline against live Android API 37 Pixel 8 emulator Logcat (`com.android.settings` cold start).
 - **32K Byte-Level BPE tokenizer, JSONL dataset builder & sequence packer (Step 3):**
   - Added Byte-Level BPE tokenizer wrapper (`tokenizer/tokenizer_utils.py`), training CLI/API (`tokenizer/train_tokenizer.py`), and token-efficiency inspector (`tokenizer/inspect_tokenizer.py`) preserving all 15 reserved special tokens.
   - Added exact deduplication and leak-free session/group-aware splitting (`autolog/data/deduplication.py`).

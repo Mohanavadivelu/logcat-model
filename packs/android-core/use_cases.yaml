@@ -5,7 +5,6 @@ use_cases:
     correlation_key: package_name
     start_events:
       - APP_START_REQUESTED
-      - APP_PROCESS_STARTED
     stages:
       - name: PROCESS_INIT
         events: [APP_START_REQUESTED, APP_PROCESS_STARTED]

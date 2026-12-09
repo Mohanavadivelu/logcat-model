@@ -4,13 +4,13 @@ training:
   seed: 42
   dtype: bf16
   device: auto
-  seq_len: 512
-  micro_batch_size: 2
-  gradient_accumulation_steps: 8
+  seq_len: 256
+  micro_batch_size: 1
+  gradient_accumulation_steps: 4
   gradient_checkpointing: true
-  max_steps: 200
-  eval_interval: 50
-  checkpoint_interval: 100
+  max_steps: 20
+  eval_interval: 10
+  checkpoint_interval: 20
   output_dir: checkpoints/smoke_test
 
 optimizer:
