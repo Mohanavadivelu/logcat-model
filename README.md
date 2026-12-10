@@ -53,4 +53,10 @@ python -m evaluation.benchmark
 
 # Run local 50M GPU pretraining + checkpoint-reload smoke test
 python -m autolog.training.pretrain --smoke-test --max-steps 6
+
+# Export checkpoint to Hugging Face LlamaForCausalLM (for GGUF / Ollama / LM Studio)
+python -m deployment.export_hf --checkpoint checkpoints/smoke_test/ckpt_step_6.pt --tokenizer checkpoints/smoke_test/tokenizer.json --output-dir exports/autolog-50m-hf
+
+# Run hybrid CLI backed by a local Ollama or LM Studio GGUF server
+python -m autolog.inference.cli --profile android-phone --adb --ollama-model autolog-r1-50m
 ```

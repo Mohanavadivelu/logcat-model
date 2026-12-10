@@ -19,8 +19,9 @@ from autolog.diagnostics.evidence_validator import EvidenceValidator
 from autolog.diagnostics.pack_loader import ResolvedDomainPack, load_domain_pack
 from autolog.diagnostics.usecase_engine import JourneyEngine
 from autolog.inference.generate import generate_text
+from autolog.inference.llm_backends import TextGenerationBackend
 from autolog.model.model import AutoLogR1
-from tokenizer.tokenizer_utils import AutoLogTokenizer, JSON_START_TOKEN
+from tokenizer.tokenizer_utils import AutoLogTokenizer, JSON_END_TOKEN, JSON_START_TOKEN
 
 
 @dataclass(frozen=True)
@@ -41,11 +42,13 @@ class HybridDiagnosticPipeline:
         *,
         model: Optional[AutoLogR1] = None,
         tokenizer: Optional[AutoLogTokenizer] = None,
+        backend: Optional[TextGenerationBackend] = None,
         platform_profile: Optional[str] = None,
     ) -> None:
         self.pack = pack
         self.model = model
         self.tokenizer = tokenizer
+        self.backend = backend
         self.platform_profile = platform_profile or pack.profile_id.replace("-", "_")
         self.normalizer = EventNormalizer(pack)
         self.engine = JourneyEngine(pack)
@@ -59,9 +62,10 @@ class HybridDiagnosticPipeline:
         oem_adapter: Optional[str] = None,
         model: Optional[AutoLogR1] = None,
         tokenizer: Optional[AutoLogTokenizer] = None,
+        backend: Optional[TextGenerationBackend] = None,
     ) -> "HybridDiagnosticPipeline":
         pack = load_domain_pack(pack_id, oem_adapter=oem_adapter)
-        return cls(pack, model=model, tokenizer=tokenizer)
+        return cls(pack, model=model, tokenizer=tokenizer, backend=backend)
 
     def analyze_lines(
         self,
@@ -78,7 +82,7 @@ class HybridDiagnosticPipeline:
         window_end_ms = max((r.timestamp_ms for r in sanitized), default=0)
         journeys = tuple(self.engine.evaluate(norm.events, window_end_ms=window_end_ms))
 
-        if self.model is not None and self.tokenizer is not None:
+        if self.backend is not None or (self.model is not None and self.tokenizer is not None):
             sample = DiagnosticSample(
                 sample_id="LIVE_DIAGNOSIS",
                 platform_profile=self.platform_profile,
@@ -92,14 +96,22 @@ class HybridDiagnosticPipeline:
                 expected_output={},
             )
             prompt = serialize_diagnostic_prompt(sample, include_target=False)
-            generated = generate_text(
-                self.model,
-                self.tokenizer,
-                prompt,
-                max_new_tokens=max_new_tokens,
-                temperature=0.0,
-            )
-            raw_out = f"{JSON_START_TOKEN}{generated}"
+            if self.backend is not None:
+                generated = self.backend.generate(
+                    prompt, max_new_tokens=max_new_tokens, temperature=0.0
+                )
+            else:
+                assert self.model is not None and self.tokenizer is not None
+                generated = generate_text(
+                    self.model,
+                    self.tokenizer,
+                    prompt,
+                    max_new_tokens=max_new_tokens,
+                    temperature=0.0,
+                )
+            raw_out = generated if JSON_START_TOKEN in generated else f"{JSON_START_TOKEN}{generated}"
+            if JSON_END_TOKEN not in raw_out:
+                raw_out = f"{raw_out}{JSON_END_TOKEN}"
             report = self.validator.validate(
                 raw_out,
                 input_logs=sanitized,

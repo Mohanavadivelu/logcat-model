@@ -13,6 +13,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from autolog.data.sanitizer import scan_for_pii
 from autolog.inference.diagnostic_pipeline import HybridDiagnosticPipeline
+from autolog.inference.llm_backends import OllamaBackend, OpenAICompatibleBackend
 from autolog.model.config import AutoLogConfig
 from autolog.model.model import AutoLogR1
 from autolog.training.checkpoint import load_checkpoint
@@ -112,10 +113,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("--wait-sec", type=float, default=1.5, help="Wait seconds after activity launch")
 
-    # Optional model checkpoint for hybrid mode
-    parser.add_argument("--checkpoint", help="Optional trained AutoLogR1 checkpoint for hybrid inference")
+    # Optional model checkpoint or local Ollama / LM Studio server for hybrid mode
+    parser.add_argument("--checkpoint", help="Optional trained AutoLogR1 checkpoint for local PyTorch inference")
     parser.add_argument("--model-config", default="configs/model/autolog_50m.yaml")
     parser.add_argument("--tokenizer", help="Path to tokenizer.json (required with --checkpoint)")
+    parser.add_argument("--ollama-model", help="Serve GGUF via local Ollama model name (e.g., autolog-r1-50m)")
+    parser.add_argument("--lmstudio-model", help="Serve GGUF via LM Studio / OpenAI-compatible model name")
+    parser.add_argument("--api-base", help="Custom base URL for Ollama (default :11434) or LM Studio (default :1234/v1)")
     parser.add_argument("--save-sanitized", help="Optional path to save PII-redacted log lines")
     parser.add_argument("--output", help="Optional path to write JSON diagnostic report")
     args = parser.parse_args(argv)
@@ -136,7 +140,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     model = None
     tok = None
-    if args.checkpoint:
+    backend = None
+    if args.ollama_model:
+        backend = OllamaBackend(
+            args.ollama_model,
+            base_url=args.api_base or "http://localhost:11434",
+        )
+    elif args.lmstudio_model:
+        backend = OpenAICompatibleBackend(
+            args.lmstudio_model,
+            base_url=args.api_base or "http://localhost:1234/v1",
+        )
+    elif args.checkpoint:
         if not args.tokenizer:
             parser.error("--tokenizer is required when --checkpoint is specified")
         cfg = AutoLogConfig.from_yaml(args.model_config)
@@ -149,6 +164,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         oem_adapter=args.oem_adapter,
         model=model,
         tokenizer=tok,
+        backend=backend,
     )
     analysis = pipeline.analyze_lines(lines, android_api=android_api, software_version=sw_version)
 

@@ -182,3 +182,29 @@ Measured directly on the local development laptop (**NVIDIA GeForce RTX 3050 Ti 
 - NaN-free forward/backward pass with padding masks and gradient checkpointing enabled
 - Bit-identical checkpoint save/reload (including optimizer, scheduler, and RNG states)
 - Decreasing loss verified for both causal pretraining (`Trainer`) and prompt-masked SFT (`SFTTrainer`)
+
+---
+
+## 8. Running AutoLog-R1 on Ollama & LM Studio (GGUF Export)
+
+Because `AutoLogR1` uses standard Llama-family blocks (Pre-`RMSNorm`, bias-free Q/K/V/O, `SwiGLU`, and half-split `RoPE`), checkpoints export directly to Hugging Face `LlamaForCausalLM` without weight permutation:
+
+1. **Export PyTorch checkpoint → Hugging Face (`model.safetensors` + `config.json` + `Modelfile.ollama`):**
+   ```powershell
+   python -m deployment.export_hf --checkpoint checkpoints/smoke_test/ckpt_step_6.pt --tokenizer checkpoints/smoke_test/tokenizer.json --output-dir exports/autolog-50m-hf --dtype fp16
+   ```
+2. **Convert to `.gguf` with `llama.cpp`:**
+   ```powershell
+   python convert_hf_to_gguf.py exports/autolog-50m-hf --outfile exports/autolog-50m-hf/autolog-r1-50m-fp16.gguf --outtype f16
+   ```
+3. **Import into Ollama or LM Studio:**
+   - **Ollama:** `ollama create autolog-r1-50m -f exports/autolog-50m-hf/Modelfile.ollama`
+   - **LM Studio:** Load the `.gguf` file and enable its local OpenAI-compatible server (`http://localhost:1234/v1`).
+4. **Run with Full PII Redaction & Six-Gate Validation (Recommended):**
+   ```powershell
+   # Via Ollama
+   python -m autolog.inference.cli --profile android-phone --adb --ollama-model autolog-r1-50m
+
+   # Via LM Studio
+   python -m autolog.inference.cli --profile android-phone --file logcat.txt --lmstudio-model autolog-r1-50m
+   ```

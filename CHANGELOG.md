@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Hugging Face / GGUF export & Ollama / LM Studio serving support:**
+  - Added `deployment/export_hf.py` (`autolog-export-hf`) exporting `AutoLogR1` `.pt` checkpoints directly into Hugging Face `LlamaForCausalLM` (`model.safetensors`, `config.json`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`) plus a ready-to-use `Modelfile.ollama` for `llama.cpp` GGUF conversion.
+  - Added `OllamaBackend` and `OpenAICompatibleBackend` (LM Studio) in `autolog/inference/llm_backends.py` and wired them into `HybridDiagnosticPipeline` and `autolog/inference/cli.py` (`--ollama-model`, `--lmstudio-model`, `--api-base`) so locally served GGUFs stay protected by PII redaction, Domain Packs, and the six-gate Evidence Validator.
+  - Added unit tests in `tests/test_deployment_and_backends.py` and documented Ollama/LM Studio usage in `docs/small-language-model.md` and `README.md`.
 - **End-to-end data flow & small language model documentation:**
   - Added `docs/data-flow-walkthrough.md` tracing a concrete Android Logcat example through all eight implemented pipeline stages (input acquisition, parsing, session-consistent PII redaction, Domain Pack normalization, journey correlation, prompt serialization & BPE tokenization, `AutoLogR1` forward/decode pass, six-gate evidence validation, and final JSON/JSONL output).
   - Added `docs/small-language-model.md` detailing the implemented scratch-trained `AutoLogR1` PyTorch Transformer (internal blocks, exact `42,082,816`-parameter breakdown, scaling ladder, pretraining/SFT/verifiable-reward regimes, decoding, and observed local GPU benchmarks) and updated `docs/README.md`.

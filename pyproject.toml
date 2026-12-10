@@ -35,10 +35,11 @@ all = [
 [project.scripts]
 autolog-diagnose = "autolog.inference.cli:main"
 autolog-collect-adb = "autolog.data.adb_collector:main"
+autolog-export-hf = "deployment.export_hf:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["autolog*", "tokenizer*", "evaluation*"]
+include = ["autolog*", "tokenizer*", "evaluation*", "deployment*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
