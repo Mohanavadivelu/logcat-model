@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **End-to-end data flow & small language model documentation:**
+  - Added `docs/data-flow-walkthrough.md` tracing a concrete Android Logcat example through all eight implemented pipeline stages (input acquisition, parsing, session-consistent PII redaction, Domain Pack normalization, journey correlation, prompt serialization & BPE tokenization, `AutoLogR1` forward/decode pass, six-gate evidence validation, and final JSON/JSONL output).
+  - Added `docs/small-language-model.md` detailing the implemented scratch-trained `AutoLogR1` PyTorch Transformer (internal blocks, exact `42,082,816`-parameter breakdown, scaling ladder, pretraining/SFT/verifiable-reward regimes, decoding, and observed local GPU benchmarks) and updated `docs/README.md`.
 - **Automated ADB dataset collector & Android API 37 Domain Pack tuning:**
   - Added automated cross-device ADB dataset collector (`autolog/data/adb_collector.py`, script `autolog-collect-adb`) with dynamic launcher-activity discovery (`discover_launchable_activities`), 5-archetype live scenario execution (`SUCCESS`, `FAILED`, `IN_PROGRESS`, `UNKNOWN`, confounders), evidence-preserving context pruning (`select_diagnostic_window_lines`), PII zero-leak verification, deduplication, and leak-free `session_id` `train`/`val`/`test` JSONL splits.
   - Tuned `packs/android-core/` and `packs/android-phone/` for real Android API 37 log patterns: invalid-activity start rejection (`APP_START_REJECTED` / `result code=-92`), standalone foreground runtime crashes (`APP_RUNTIME_SESSION` with cold-start guard), and live `WifiService` + `ConnectivityService` Wi-Fi reconnection signatures.

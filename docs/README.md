@@ -14,10 +14,16 @@ Architecture and implementation blueprints for the platform-agnostic Android log
    Composable YAML pack architecture (`android-core` + `android-phone` / `android-automotive` + `oem-adapter`), event extraction rules, use-case state machines, negative guards, and v0.1 starter scope.
 
 4. **[Model Architecture & Training Strategy](./model-and-training.md)**  
-   Custom PyTorch decoder-only Transformer (RoPE, SwiGLU, RMSNorm), staged scaling tiers (`50M` starter → `200M` compact → `1.5B` ceiling), pretraining, SFT (`T001`–`T012`), verifiable-reward optimization, and quantization export.
+   Scaling tiers (`50M` starter → `200M` compact → `1.5B` ceiling), pretraining, SFT (`T001`–`T012`), verifiable-reward optimization, compute budgets, and quantization export.
 
-5. **[Evaluation & Validation Strategy](./evaluation-and-validation.md)**  
+5. **[AutoLog-R1 Small Language Model Specification](./small-language-model.md)**  
+   Deep dive into the implemented scratch-trained PyTorch Transformer (`RMSNorm`, `RoPE`, causal SDPA + NaN-safe padding mask, `SwiGLU`, tied embeddings, exact `42,082,816`-parameter math, learning regimes, and observed GPU footprint).
+
+6. **[Evaluation & Validation Strategy](./evaluation-and-validation.md)**  
    Six-gate runtime Evidence & Schema Validator, downgrade policies, confidence calibration, release-blocking metrics, and stratified cross-platform / OOD evaluation suites.
+
+7. **[End-to-End Data Flow & Transformation Walkthrough](./data-flow-walkthrough.md)**  
+   Concrete worked example tracing a real Android Logcat input stage-by-stage across every Python module—showing exact intermediate data shapes, token tensors, 6-gate validation, and final JSON output.
 
 ---
 
