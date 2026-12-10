@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Stage-by-stage project roadmap (`TODO.md`):**
+  - Added `TODO.md` tracking completed foundation stages (Stages 0–4) and breaking all remaining work into structured Stages 5–14 with deliverables and exit criteria.
 - **Hugging Face / GGUF export & Ollama / LM Studio serving support:**
   - Added `deployment/export_hf.py` (`autolog-export-hf`) exporting `AutoLogR1` `.pt` checkpoints directly into Hugging Face `LlamaForCausalLM` (`model.safetensors`, `config.json`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`) plus a ready-to-use `Modelfile.ollama` for `llama.cpp` GGUF conversion.
   - Added `OllamaBackend` and `OpenAICompatibleBackend` (LM Studio) in `autolog/inference/llm_backends.py` and wired them into `HybridDiagnosticPipeline` and `autolog/inference/cli.py` (`--ollama-model`, `--lmstudio-model`, `--api-base`) so locally served GGUFs stay protected by PII redaction, Domain Packs, and the six-gate Evidence Validator.
